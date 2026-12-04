@@ -483,7 +483,6 @@
             const cname = urlParams.get('cname') || '';
 
             const [orders, setOrders] = useState([]);
-          const [ordersLoadAll, setOrdersLoadAll] = useState(false);
             const [items, setItems] = useState([]);
             const [walletBalance, setWalletBalance] = useState(0);
             const [customerDoc, setCustomerDoc] = useState(null);
@@ -846,18 +845,7 @@
                   }
                   setItems(sortInventory(list));
               }),
-              (() => {
-                  const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
-                  if (ordersLoadAll) {
-                    return onSnapshot(ordersCol, s => setOrders(s.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))));
-                  } else {
-                    const d = new Date();
-                    d.setDate(d.getDate() - 3);
-                    const cutoff = d.toLocaleDateString('en-CA');
-                    const q = query(ordersCol, where('dateString', '>=', cutoff));
-                    return onSnapshot(q, s => setOrders(s.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0))));
-                  }
-                })(),
+              onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), s => setOrders(s.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)))),
               onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'expenses'), s => setExpenses(s.docs.map(d=>({id:d.id, ...d.data()})))),
               onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'wholesale_customers'), s => setCustomers(s.docs.map(d=>({id:d.id, ...d.data()})))),
               onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'employees'), s => setEmployees(s.docs.map(d=>({id:d.id, ...d.data()})))), 
@@ -868,7 +856,7 @@
               onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'ratings'), s => setRatings(s.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)))), 
             ];
             return () => subs.forEach(unsub => unsub());
-          }, [user, isPublicView, ordersLoadAll]);
+          }, [user, isPublicView]);
 
           const handleLogin = (target) => {
             if (String(pinInput) === String(appSettings[target])) { setCurrentView(target); setAuthView(null); setPinInput(''); }
@@ -938,7 +926,7 @@
 
           if (currentView === 'laser') return <LaserSystem backToHome={() => setCurrentView('landing')} orders={orders} laserBills={laserBills} db={db} appId={appId} items={items} />;
           if (currentView === 'printOnDoor') return <LaserSystem backToHome={() => { setCurrentView('landing'); setShowPodButton(false); }} orders={orders} laserBills={podBills} db={db} appId={appId} items={items} flagKey="isPrintOnDoor" billsCol="pod_bills" title="حسابات طباعة ان دور" accountLabel="مبيعات طباعة ان دور" itemsLabel="أصناف طباعة ان دور فقط" ordersLabel="فواتير فيها أصناف طباعة ان دور" emptyItemsLabel="لا توجد أصناف طباعة ان دور في المخزن" emptyOrdersLabel="لا توجد فواتير فيها أصناف طباعة ان دور" />;
-          if (currentView === 'office') return <OfficeSystem backToHome={() => setCurrentView('landing')} orders={orders} items={items} expenses={expenses} customers={customers} employees={employees} debtPayments={debtPayments} deletedLogs={deletedLogs} ratings={ratings} db={db} appId={appId} appSettings={appSettings} setAppSettings={setAppSettings} ordersLoadAll={ordersLoadAll} setOrdersLoadAll={setOrdersLoadAll} />;
+          if (currentView === 'office') return <OfficeSystem backToHome={() => setCurrentView('landing')} orders={orders} items={items} expenses={expenses} customers={customers} employees={employees} debtPayments={debtPayments} deletedLogs={deletedLogs} ratings={ratings} db={db} appId={appId} appSettings={appSettings} setAppSettings={setAppSettings} />;
           
           return null;
         };
@@ -1171,7 +1159,7 @@
         // =====================================================================
         // === OFFICE SYSTEM
         // =====================================================================
-        const OfficeSystem = ({ backToHome, orders, items, expenses, customers, employees, debtPayments, deletedLogs, ratings, db, appId, appSettings, setAppSettings, ordersLoadAll, setOrdersLoadAll }) => {
+        const OfficeSystem = ({ backToHome, orders, items, expenses, customers, employees, debtPayments, deletedLogs, ratings, db, appId, appSettings, setAppSettings }) => {
             const [tab, setTab] = useState('sales');
             const [salesFolderMade, setSalesFolderMade] = useState(false);
             const [waSelectedOrder, setWaSelectedOrder] = useState(null);
@@ -2905,18 +2893,6 @@
                                 </div>
                             </div>
 
-                            {!ordersLoadAll && (
-                                <div className="flex justify-center">
-                                    <button 
-                                        onClick={() => setOrdersLoadAll(true)}
-                                        className="bg-slate-800 text-white px-8 py-4 rounded-2xl font-black text-sm flex items-center gap-2 shadow-lg hover:bg-slate-700 transition"
-                                    >
-                                        <RefreshCcw size={18}/>
-                                        عرض كل الطلبات السابقة (اليوم + آخر 3 أيام فقط حالياً)
-                                    </button>
-                                </div>
-                            )}
-
                             <div className="bg-red-50 p-6 rounded-[2.5rem] border border-red-100">
                                 <h3 className="font-black text-red-800 mb-4 flex items-center gap-2"><MinusCircle size={18}/> مصروفات اليوم ({r2(expenses.filter(e=>e.dateString===today).reduce((s,e)=>s+e.amount,0))} ج)</h3>
                                 <div className="space-y-2 max-h-32 overflow-y-auto scrollbar-hide">
@@ -4549,7 +4525,6 @@
     </script>
 </body>
 </html>
-
 
 
 
