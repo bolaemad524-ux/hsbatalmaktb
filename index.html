@@ -97,9 +97,6 @@
           Settings, Check, RefreshCcw, AlertTriangle, FileText, Printer, Percent, Camera, Layers, UserCheck, TrendingUp, ShieldCheck, ClipboardList, Download, Upload, Database, CheckCircle, BellRing, Star, FolderPlus, MessageCircle
         } from 'lucide-react';
 
-        // تقريب المبالغ لتجنب الأرقام العشرية الطويلة (مثل 240.000000003)
-        const r2 = (v) => { const n = Number(v); return (v === '' || v == null || typeof v === 'boolean' || !isFinite(n)) ? v : Math.round((n + Number.EPSILON) * 100) / 100; };
-
         // =========================================================================
         // بيانات Firebase الخاصة باستوديو بولا
         // =========================================================================
@@ -334,7 +331,7 @@
                 <tr>
                     <td style="padding:8px 6px;border:1px solid #cbd5e1;text-align:center;width:44px;color:#64748b;">${idx + 1}</td>
                     <td style="padding:8px 10px;border:1px solid #cbd5e1;text-align:right;font-weight:700;">${escHtml(it.name)}</td>
-                    <td style="padding:8px 10px;border:1px solid #cbd5e1;text-align:center;width:110px;font-weight:900;color:#b45309;">${r2(it.price)} ج</td>
+                    <td style="padding:8px 10px;border:1px solid #cbd5e1;text-align:center;width:110px;font-weight:900;color:#b45309;">${it.price} ج</td>
                 </tr>`).join('');
             const inner = `
                 <div style="text-align:center;margin-bottom:16px;border-bottom:3px solid #1e293b;padding-bottom:12px;">
@@ -578,9 +575,9 @@
                     unpaid.forEach(o => {
                         msg += `*فاتورة بتاريخ ${o.dateString}*\n`;
                         (o.items||[]).forEach(item => { msg += `• ${item.name} (x${item.qty}) = ${(item.qty * item.currentPrice).toFixed(0)}ج\n`; });
-                        msg += `الإجمالي: ${r2(o.total)}ج | المدفوع: ${r2(o.paid)}ج | *الباقي: ${r2(o.remaining)}ج*\n\n`;
+                        msg += `الإجمالي: ${o.total}ج | المدفوع: ${o.paid}ج | *الباقي: ${o.remaining}ج*\n\n`;
                     });
-                    msg += `================\n*إجمالي المديونية: ${r2(totalDebt)} ج*\n`;
+                    msg += `================\n*إجمالي المديونية: ${totalDebt} ج*\n`;
                 }
                 const allItems = [];
                 unpaid.forEach(o => { (o.items||[]).forEach(item => { allItems.push(`• ${item.name} × ${item.qty}`); }); });
@@ -674,7 +671,7 @@
                                     {filteredItems.map(item => (
                                         <div key={item.id} className="bg-slate-800 p-4 rounded-2xl border border-slate-700 flex justify-between items-center">
                                             <div className="font-black text-sm">{item.name}</div>
-                                            <div className="font-black text-amber-400 text-lg">{r2(item.wholesalePrice || item.price)} ج</div>
+                                            <div className="font-black text-amber-400 text-lg">{item.wholesalePrice || item.price} ج</div>
                                         </div>
                                     ))}
                                     {filteredItems.length === 0 && <div className="text-center text-slate-500 py-10 font-bold">لا توجد أصناف</div>}
@@ -688,10 +685,10 @@
                             <div className="font-black text-xl mb-1">{displayName}</div>
                             <div className="text-sm text-slate-400 font-bold mb-4">{cphone}</div>
                             <div className={`text-center py-4 rounded-2xl font-black text-2xl mb-3 ${totalDebt > 0 ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'}`}>
-                                {totalDebt > 0 ? `المديونية الحالية: ${r2(totalDebt)} ج` : 'الحساب خالص ✅'}
+                                {totalDebt > 0 ? `المديونية الحالية: ${totalDebt} ج` : 'الحساب خالص ✅'}
                             </div>
                             <div className="text-center py-3 rounded-2xl font-black text-lg mb-4 bg-indigo-500/20 text-indigo-300">
-                                رصيد المحفظة: {r2(walletBalance)} ج
+                                رصيد المحفظة: {walletBalance} ج
                             </div>
                             <div className="grid grid-cols-3 gap-2 text-center">
                                 <div className="bg-slate-900/50 rounded-xl p-3">
@@ -700,11 +697,11 @@
                                 </div>
                                 <div className="bg-slate-900/50 rounded-xl p-3">
                                     <div className="text-[10px] text-slate-400 font-bold">إجمالي المشتريات</div>
-                                    <div className="font-black text-lg text-emerald-400">{r2(yearTotal)} ج</div>
+                                    <div className="font-black text-lg text-emerald-400">{yearTotal} ج</div>
                                 </div>
                                 <div className="bg-slate-900/50 rounded-xl p-3">
                                     <div className="text-[10px] text-slate-400 font-bold">إجمالي المدفوع</div>
-                                    <div className="font-black text-lg text-blue-400">{r2(yearPaid)} ج</div>
+                                    <div className="font-black text-lg text-blue-400">{yearPaid} ج</div>
                                 </div>
                             </div>
                         </div>
@@ -718,7 +715,7 @@
                                     <div className="flex justify-between items-center mb-2">
                                         <div className="text-xs text-slate-400 font-bold">{o.dateString}</div>
                                         <div className={`text-sm font-black ${o.remaining > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
-                                            {o.remaining > 0 ? `باقي: ${r2(o.remaining)} ج` : 'خالص ✅'}
+                                            {o.remaining > 0 ? `باقي: ${o.remaining} ج` : 'خالص ✅'}
                                         </div>
                                     </div>
                                     <div className="space-y-1 text-sm text-slate-300">
@@ -730,11 +727,11 @@
                                         ))}
                                     </div>
                                     {(o.deliveryFee > 0) && (
-                                        <div className="text-xs text-orange-400 font-bold mt-1">دليفري: {r2(o.deliveryFee)} ج</div>
+                                        <div className="text-xs text-orange-400 font-bold mt-1">دليفري: {o.deliveryFee} ج</div>
                                     )}
                                     <div className="mt-2 pt-2 border-t border-slate-700 flex justify-between text-xs font-bold text-slate-400">
-                                        <span>إجمالي: {r2(o.total)} ج</span>
-                                        <span>مدفوع: {r2(o.paid)} ج</span>
+                                        <span>إجمالي: {o.total} ج</span>
+                                        <span>مدفوع: {o.paid} ج</span>
                                     </div>
                                 </div>
                             ))}
@@ -778,15 +775,11 @@
           const [authView, setAuthView] = useState(null); 
           const [appSettings, setAppSettings] = useState({ 
               laser: '941997', 
-              office: '33160',
+              office: '0128',
               vaultPin: '3316', 
-              printOnDoor: '311200',
               meterPrice: 250,
               commissionRate: 1 
           });
-          const [podTaps, setPodTaps] = useState({ n: 0, t: 0 });
-          const [showPodButton, setShowPodButton] = useState(false);
-          const [podBills, setPodBills] = useState([]);
           const [pinInput, setPinInput] = useState('');
           
           const [items, setItems] = useState([]);
@@ -821,16 +814,12 @@
             
             const settingsUnsub = onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'general'), (docSnap) => {
                 if (docSnap.exists()) {
-                    // تحديث لمرة واحدة: الرقم السري الجديد للمكتب (33160)
-                    if (!docSnap.data().officePinV2) {
-                        setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'general'), { office: '33160', officePinV2: true }, { merge: true }).catch(e => console.error(e));
-                    }
                     setAppSettings(prev => ({ ...prev, ...docSnap.data() }));
                     setDbReady(true);
                 } else {
                     setDbReady(true);
                     setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'general'), { 
-                        laser: '941997', office: '33160', vaultPin: '3316', meterPrice: 250, commissionRate: 1 
+                        laser: '941997', office: '0128', vaultPin: '3316', meterPrice: 250, commissionRate: 1 
                     }, { merge: true });
                 }
             });
@@ -850,7 +839,6 @@
               onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'wholesale_customers'), s => setCustomers(s.docs.map(d=>({id:d.id, ...d.data()})))),
               onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'employees'), s => setEmployees(s.docs.map(d=>({id:d.id, ...d.data()})))), 
               onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'laser_bills'), s => setLaserBills(s.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)))),
-              onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'pod_bills'), s => setPodBills(s.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)))),
               onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'debt_payments'), s => setDebtPayments(s.docs.map(d=>({id:d.id, ...d.data()})))),
               onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'deleted_logs'), s => setDeletedLogs(s.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>(b.deletedAt?.seconds||0)-(a.deletedAt?.seconds||0)))), 
               onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'ratings'), s => setRatings(s.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)))), 
@@ -887,22 +875,13 @@
                         <div className="bg-white rounded-[2rem] p-10 max-w-sm w-full text-center relative shadow-2xl">
                             <button onClick={() => setAuthView(null)} className="absolute top-4 left-4 text-slate-400"><X/></button>
                             <div className="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4 text-indigo-600"><Lock size={28}/></div>
-                            <h3 className="text-xl font-black text-slate-800 mb-4">{authView === 'laser' ? 'دخول الليزر' : authView === 'printOnDoor' ? 'دخول طباعة ان دور' : 'دخول المكتب'}</h3>
+                            <h3 className="text-xl font-black text-slate-800 mb-4">{authView === 'laser' ? 'دخول الليزر' : 'دخول المكتب'}</h3>
                             <input type="password" autoFocus className="w-full bg-slate-100 p-3 text-center text-3xl font-black rounded-xl mb-4 border-2 border-transparent focus:border-indigo-500 outline-none" value={pinInput} onChange={e => setPinInput(e.target.value)} placeholder="****"/>
                             <button onClick={() => handleLogin(authView)} className="w-full bg-indigo-600 text-white py-4 rounded-xl font-black">دخول</button>
                         </div>
                     </div>
                 )}
-                <h1 className="text-4xl md:text-6xl font-black text-white mb-2 tracking-tighter select-none">
-                    <span
-                        onClick={() => {
-                            const now = Date.now();
-                            const n = (now - podTaps.t <= 1500) ? podTaps.n + 1 : 1;
-                            if (n >= 3) { setShowPodButton(true); setPodTaps({ n: 0, t: 0 }); }
-                            else setPodTaps({ n, t: now });
-                        }}
-                    >PAULA</span> SYSTEM
-                </h1>
+                <h1 className="text-4xl md:text-6xl font-black text-white mb-2 tracking-tighter">PAULA SYSTEM</h1>
                 <p className="text-indigo-400 font-bold mb-12 tracking-widest text-xs uppercase">Premium Studio Edition V23.2</p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
                     <button onClick={() => setAuthView('laser')} className="bg-slate-800 hover:bg-indigo-600 p-8 rounded-[2.5rem] border border-slate-700 transition flex flex-col items-center gap-4 group">
@@ -913,19 +892,12 @@
                         <Package size={48} className="text-emerald-400 group-hover:text-white"/>
                         <h2 className="text-2xl font-black text-white">حسابات مكتب بولا</h2>
                     </button>
-                    {showPodButton && (
-                        <button onClick={() => setAuthView('printOnDoor')} className="md:col-span-2 bg-slate-800 hover:bg-cyan-600 p-8 rounded-[2.5rem] border border-slate-700 transition flex flex-col items-center gap-4 group animate-in fade-in duration-300">
-                            <Printer size={48} className="text-cyan-400 group-hover:text-white"/>
-                            <h2 className="text-2xl font-black text-white">طباعة ان دور</h2>
-                        </button>
-                    )}
                 </div>
               </div>
             );
           }
 
           if (currentView === 'laser') return <LaserSystem backToHome={() => setCurrentView('landing')} orders={orders} laserBills={laserBills} db={db} appId={appId} items={items} />;
-          if (currentView === 'printOnDoor') return <LaserSystem backToHome={() => { setCurrentView('landing'); setShowPodButton(false); }} orders={orders} laserBills={podBills} db={db} appId={appId} items={items} flagKey="isPrintOnDoor" billsCol="pod_bills" title="حسابات طباعة ان دور" accountLabel="مبيعات طباعة ان دور" itemsLabel="أصناف طباعة ان دور فقط" ordersLabel="فواتير فيها أصناف طباعة ان دور" emptyItemsLabel="لا توجد أصناف طباعة ان دور في المخزن" emptyOrdersLabel="لا توجد فواتير فيها أصناف طباعة ان دور" />;
           if (currentView === 'office') return <OfficeSystem backToHome={() => setCurrentView('landing')} orders={orders} items={items} expenses={expenses} customers={customers} employees={employees} debtPayments={debtPayments} deletedLogs={deletedLogs} ratings={ratings} db={db} appId={appId} appSettings={appSettings} setAppSettings={setAppSettings} />;
           
           return null;
@@ -934,7 +906,7 @@
         // =====================================================================
         // === LASER SYSTEM
         // =====================================================================
-        const LaserSystem = ({ backToHome, orders, laserBills, db, appId, items = [], flagKey = 'isLaser', billsCol = 'laser_bills', title = 'حسابات الليزر', accountLabel = 'مبيعات الماكينة', itemsLabel = 'أصناف الليزر فقط', ordersLabel = 'فواتير فيها أصناف ليزر', emptyItemsLabel = '{emptyItemsLabel}', emptyOrdersLabel = '{emptyOrdersLabel}' }) => {
+        const LaserSystem = ({ backToHome, orders, laserBills, db, appId, items = [] }) => {
             const [period, setPeriod] = useState('all');
             const [laserTab, setLaserTab] = useState('accounts');
             const [showAddBill, setShowAddBill] = useState(false);
@@ -944,7 +916,7 @@
             const today = new Date().toLocaleDateString('en-CA');
 
             const getLaserIncome = (orderList) => {
-                return r2(orderList.reduce((sum, o) => sum + (o.items || []).filter(i => i[flagKey]).reduce((s, i) => s + (i.currentPrice * i.qty), 0), 0));
+                return orderList.reduce((sum, o) => sum + (o.items || []).filter(i => i.isLaser).reduce((s, i) => s + (i.currentPrice * i.qty), 0), 0);
             };
 
             const stats = useMemo(() => {
@@ -963,7 +935,7 @@
                 const income = getLaserIncome(filteredOrders);
                 const billsTotal = filteredBills.reduce((sum, b) => sum + (parseFloat(b.amount)||0), 0);
                 const net = income - billsTotal;
-                return { income, billsTotal, net, partnerShare: net > 0 ? r2(net / 2) : 0, filteredBills };
+                return { income, billsTotal, net, partnerShare: net > 0 ? net / 2 : 0, filteredBills };
             }, [orders, laserBills, period, today]);
 
             const initiateSettle = () => {
@@ -975,7 +947,7 @@
                 if (window.__paulaSettling) return;
                 window.__paulaSettling = true;
                 try {
-                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', billsCol), {
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'laser_bills'), {
                         description: "تصفية حساب الشريك (تصفير)",
                         amount: Math.round(stats.partnerShare * 2 * 100) / 100,
                         dateString: today,
@@ -994,7 +966,7 @@
                 <div className="min-h-screen bg-slate-900 text-white p-4 md:p-8 font-sans" dir="rtl">
                     <div className="flex justify-between items-center mb-8 bg-slate-800 p-4 rounded-3xl border border-slate-700">
                         <button onClick={backToHome} className="bg-slate-700 p-3 rounded-xl hover:bg-red-500 transition"><LogOut size={20}/></button>
-                        <h1 className="text-xl font-black flex items-center gap-2">{flagKey === 'isPrintOnDoor' ? <Printer className="text-cyan-400"/> : <Zap className="text-indigo-400"/>} {title}</h1>
+                        <h1 className="text-xl font-black flex items-center gap-2"><Zap className="text-indigo-400"/> حسابات الليزر</h1>
                         <select className="bg-slate-700 text-xs font-black p-2 rounded-xl outline-none" value={period} onChange={e=>setPeriod(e.target.value)}>
                             <option value="all">كل الأوقات</option>
                             <option value="daily">اليوم</option>
@@ -1006,12 +978,12 @@
                         <button onClick={()=>setLaserTab('warehouse')} className={`p-5 rounded-[2rem] font-black text-center border transition ${laserTab==='warehouse' ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-200 hover:border-indigo-400'}`}>
                             <div className="text-2xl mb-1">📦</div>
                             المخزن
-                            <div className="text-[10px] font-bold text-indigo-200 mt-1">{itemsLabel}</div>
+                            <div className="text-[10px] font-bold text-indigo-200 mt-1">أصناف الليزر فقط</div>
                         </button>
                         <button onClick={()=>setLaserTab('orders')} className={`p-5 rounded-[2rem] font-black text-center border transition ${laserTab==='orders' ? 'bg-emerald-600 border-emerald-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-200 hover:border-emerald-400'}`}>
                             <div className="text-2xl mb-1">🧾</div>
                             الطلبات
-                            <div className="text-[10px] font-bold text-emerald-200 mt-1">{ordersLabel}</div>
+                            <div className="text-[10px] font-bold text-emerald-200 mt-1">فواتير فيها أصناف ليزر</div>
                         </button>
                     </div>
                     {laserTab !== 'accounts' && (
@@ -1020,13 +992,13 @@
 
                     {laserTab === 'warehouse' && (
                         <div className="space-y-3 mb-8">
-                            {items.filter(i => i[flagKey]).length === 0 ? (
-                                <div className="text-center text-slate-500 font-black py-12">{emptyItemsLabel}</div>
-                            ) : items.filter(i => i[flagKey]).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar')).map(item => (
+                            {items.filter(i => i.isLaser).length === 0 ? (
+                                <div className="text-center text-slate-500 font-black py-12">لا توجد أصناف ليزر في المخزن</div>
+                            ) : items.filter(i => i.isLaser).sort((a,b)=>(a.name||'').localeCompare(b.name||'','ar')).map(item => (
                                 <div key={item.id} className="bg-slate-800 border border-slate-700 p-4 rounded-2xl flex justify-between items-center">
                                     <div>
                                         <div className="font-black text-white">{item.name}</div>
-                                        <div className="text-xs text-slate-400 font-bold mt-1">قطاعي {r2(item.price)} ج {item.wholesalePrice ? ' • جملة '+item.wholesalePrice+' ج' : ''}</div>
+                                        <div className="text-xs text-slate-400 font-bold mt-1">قطاعي {item.price} ج {item.wholesalePrice ? ' • جملة '+item.wholesalePrice+' ج' : ''}</div>
                                     </div>
                                     <div className="text-left">
                                         <div className={`text-2xl font-black ${(item.stock||0) < 5 ? 'text-amber-400' : 'text-indigo-300'}`}>{item.stock ?? 0}</div>
@@ -1039,11 +1011,11 @@
 
                     {laserTab === 'orders' && (
                         <div className="space-y-3 mb-8">
-                            {orders.filter(o => (o.items||[]).some(i => i[flagKey])).length === 0 ? (
-                                <div className="text-center text-slate-500 font-black py-12">لا توجد {ordersLabel}</div>
-                            ) : orders.filter(o => (o.items||[]).some(i => i[flagKey])).sort((a,b)=>(b.dateString||'').localeCompare(a.dateString||'')).map(order => {
-                                const laserItems = (order.items||[]).filter(i => i[flagKey]);
-                                const laserTotal = r2(laserItems.reduce((s,i)=>s+(i.currentPrice||i.price||0)*i.qty, 0));
+                            {orders.filter(o => (o.items||[]).some(i => i.isLaser)).length === 0 ? (
+                                <div className="text-center text-slate-500 font-black py-12">لا توجد فواتير فيها أصناف ليزر</div>
+                            ) : orders.filter(o => (o.items||[]).some(i => i.isLaser)).sort((a,b)=>(b.dateString||'').localeCompare(a.dateString||'')).map(order => {
+                                const laserItems = (order.items||[]).filter(i => i.isLaser);
+                                const laserTotal = laserItems.reduce((s,i)=>s+(i.currentPrice||i.price||0)*i.qty, 0);
                                 return (
                                 <div key={order.id} className="bg-slate-800 border border-slate-700 p-4 rounded-2xl">
                                     <div className="flex justify-between items-start mb-2">
@@ -1053,12 +1025,12 @@
                                         </div>
                                         <div className="text-left">
                                             <div className="text-[10px] text-slate-500 font-bold">{order.dateString}</div>
-                                            <div className="text-sm font-black text-emerald-400">{r2(laserTotal)} ج {flagKey === 'isPrintOnDoor' ? 'طباعة ان دور' : 'ليزر'}</div>
+                                            <div className="text-sm font-black text-emerald-400">{laserTotal} ج ليزر</div>
                                         </div>
                                     </div>
                                     <div className="text-xs text-slate-300 space-y-0.5">
                                         {laserItems.map((item, i) => (
-                                            <div key={i}>• {item.name} ×{item.qty} = {r2((item.currentPrice||item.price||0)*item.qty)} ج</div>
+                                            <div key={i}>• {item.name} ×{item.qty} = {(item.currentPrice||item.price||0)*item.qty} ج</div>
                                         ))}
                                     </div>
                                     {order.employeeName && <div className="text-[10px] text-slate-500 font-bold mt-2">موظف: {order.employeeName}</div>}
@@ -1072,13 +1044,13 @@
                     <>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 animate-in fade-in duration-300">
                         <div className="bg-slate-800 p-6 rounded-[2.5rem] border border-slate-700">
-                            <div className="text-xs text-slate-400 font-black mb-2 uppercase">إجمالي {accountLabel}</div>
-                            <div className="text-3xl font-black text-emerald-400">{r2(stats.income)} ج</div>
+                            <div className="text-xs text-slate-400 font-black mb-2 uppercase">إجمالي مبيعات الماكينة</div>
+                            <div className="text-3xl font-black text-emerald-400">{stats.income} ج</div>
                         </div>
                         <div className="bg-indigo-600 p-6 rounded-[2.5rem] shadow-xl relative overflow-hidden">
                             <div className="relative z-10">
                                 <div className="text-xs text-indigo-100 font-black mb-2 uppercase">نصيب الشريك (50%)</div>
-                                <div className="text-4xl font-black text-white mb-4">{r2(stats.partnerShare)} ج</div>
+                                <div className="text-4xl font-black text-white mb-4">{stats.partnerShare} ج</div>
                                 <button onClick={initiateSettle} className="w-full bg-white/20 hover:bg-white/40 py-3 rounded-xl font-black text-xs flex items-center justify-center gap-2 transition">
                                     <RefreshCcw size={16}/> تصفية وتصفير الحساب
                                 </button>
@@ -1086,7 +1058,7 @@
                         </div>
                         <div className="bg-slate-800 p-6 rounded-[2.5rem] border border-slate-700">
                             <div className="text-xs text-slate-400 font-black mb-2 uppercase">الفواتير والمصاريف</div>
-                            <div className="text-3xl font-black text-red-400">{r2(stats.billsTotal)} ج</div>
+                            <div className="text-3xl font-black text-red-400">{stats.billsTotal} ج</div>
                         </div>
                     </div>
 
@@ -1100,8 +1072,8 @@
                                 <div key={b.id} className="bg-slate-900/50 p-4 rounded-2xl flex justify-between items-center">
                                     <div><div className="font-bold">{b.description}</div><div className="text-[10px] text-slate-500">{b.dateString}</div></div>
                                     <div className="flex items-center gap-4">
-                                        <span className="font-black text-red-400">{r2(b.amount)} ج</span>
-                                        <button onClick={()=>{ if(window.confirm('متأكد إنك عايز تحذف الفاتورة دي؟ مش هينفع ترجعه تاني')) deleteDoc(doc(db,'artifacts',appId,'public','data',billsCol,b.id)).catch(err=>{ console.error(err); alert('حدث خطأ أثناء الحذف'); }); }} className="text-slate-600 hover:text-red-500 transition"><Trash2 size={16}/></button>
+                                        <span className="font-black text-red-400">{b.amount} ج</span>
+                                        <button onClick={()=>{ if(window.confirm('متأكد إنك عايز تحذف الفاتورة دي؟ مش هينفع ترجعه تاني')) deleteDoc(doc(db,'artifacts',appId,'public','data','laser_bills',b.id)).catch(err=>{ console.error(err); alert('حدث خطأ أثناء الحذف'); }); }} className="text-slate-600 hover:text-red-500 transition"><Trash2 size={16}/></button>
                                     </div>
                                 </div>
                             ))}
@@ -1117,7 +1089,7 @@
                                 <div className="flex gap-2">
                                     <button onClick={async()=>{
                                         if(billData.amount && billData.desc && Number.isFinite(parseFloat(billData.amount)) && parseFloat(billData.amount) > 0){
-                                            await addDoc(collection(db,'artifacts',appId,'public','data',billsCol), {
+                                            await addDoc(collection(db,'artifacts',appId,'public','data','laser_bills'), {
                                                 description: billData.desc,
                                                 amount: parseFloat(billData.amount),
                                                 dateString: today,
@@ -1143,7 +1115,7 @@
                                 </div>
                                 <h3 className="text-xl font-black mb-2">تصفير الحساب؟</h3>
                                 <p className="text-slate-400 text-sm font-bold mb-6">
-                                    سيتم تصفير الأرباح الحالية ({r2(stats.partnerShare)} ج) وبدء حساب جديد. هل أنت متأكد؟
+                                    سيتم تصفير الأرباح الحالية ({stats.partnerShare} ج) وبدء حساب جديد. هل أنت متأكد؟
                                 </p>
                                 <div className="flex gap-2">
                                     <button onClick={confirmSettle} className="flex-1 bg-indigo-600 hover:bg-indigo-700 py-3 rounded-xl font-black transition">نعم، تصفير</button>
@@ -1200,7 +1172,7 @@
             const [tempWholesale, setTempWholesale] = useState('');
             const [editingStockItem, setEditingStockItem] = useState(null);
             const [newStockValue, setNewStockValue] = useState('');
-            const [editItemData, setEditItemData] = useState({name: '', price: '', wholesalePrice: '', category: '', linkedItemId: '', soldByMeter: false, meterUnitPrice: '', meterWholesalePrice: ''});
+            const [editItemData, setEditItemData] = useState({name: '', price: '', wholesalePrice: '', category: '', linkedItemId: '', soldByMeter: false, meterUnitPrice: ''});
             const [newCategoryName, setNewCategoryName] = useState('');
             const [showTopCustomers, setShowTopCustomers] = useState(false);
             const [showEditPromoMsg, setShowEditPromoMsg] = useState(false);
@@ -1296,9 +1268,8 @@
                     const matchSearch = !q || (i.name || '').includes(q);
                     let matchCat = true;
                     if (activeCategory === 'laser') matchCat = !!i.isLaser;
-                    else if (activeCategory === 'printondoor') matchCat = !!i.isPrintOnDoor;
                     else if (activeCategory === 'printing') matchCat = !!i.isPrintingMaterial;
-                    else if (activeCategory === 'other') matchCat = !i.isLaser && !i.isPrintingMaterial && !i.isPrintOnDoor;
+                    else if (activeCategory === 'other') matchCat = !i.isLaser && !i.isPrintingMaterial;
                     else if (activeCategory && activeCategory.startsWith('cat:')) matchCat = i.category === activeCategory.slice(4);
                     return matchSearch && matchCat;
                 });
@@ -1435,8 +1406,7 @@
                     const count = parseInt(qtyInput) || 1;
                     if (!l || !w) return alert('أدخل الطول والعرض بالمتر');
                     const area = l * w * count;
-                    const retailMeter = itemToAddToOrder.meterUnitPrice || itemToAddToOrder.price || 0;
-                    const unitPrice = isWholesale ? (itemToAddToOrder.meterWholesalePrice || retailMeter) : retailMeter;
+                    const unitPrice = itemToAddToOrder.meterUnitPrice || itemToAddToOrder.price || 0;
                     const lineName = `${itemToAddToOrder.name} (${l}م × ${w}م)${count>1?' ×'+count:''}`;
                     setCart([...cart, {
                         ...itemToAddToOrder,
@@ -1503,14 +1473,14 @@
             };
             const handleCheckoutInner = async () => {
                 if(!cart.length) return alert("السلة فارغة");
-                const subTotalTemp = r2(cart.reduce((a,b)=>a+(b.currentPrice*b.qty),0));
+                const subTotalTemp = cart.reduce((a,b)=>a+(b.currentPrice*b.qty),0);
                 const discountValTemp = parseFloat(discount) || 0;
                 const deliveryValTemp = parseFloat(deliveryFee) || 0;
                 const totalTemp = Math.max(0, subTotalTemp - discountValTemp + deliveryValTemp);
                 const isSmallOrder = totalTemp < 5;
                 const paidTemp = parseFloat(amountPaid) || 0;
                 if (paidTemp < 0) return alert("المبلغ المدفوع لا يمكن أن يكون بالسالب");
-                if (paidTemp > totalTemp && !window.confirm(`المبلغ المدفوع (${r2(paidTemp)} ج) أكبر من إجمالي الفاتورة (${r2(totalTemp)} ج). هل تريد المتابعة؟`)) return;
+                if (paidTemp > totalTemp && !window.confirm(`المبلغ المدفوع (${paidTemp} ج) أكبر من إجمالي الفاتورة (${totalTemp} ج). هل تريد المتابعة؟`)) return;
 
                 // منع عمل فاتورة جديدة لو العميل عليه ديون متأخرة (+3 أيام)
                 if (customerName.trim() || customerPhone.trim()) {
@@ -1526,7 +1496,7 @@
                     });
                     if (overdueForCustomer.length > 0) {
                         const debtAmt = overdueForCustomer.reduce((s,o) => s + (o.remaining||0), 0);
-                        return alert(`هذا العميل عليه مديونية بـ ${r2(debtAmt)} ج لا يمكن عمل فاتورة جديدة به`);
+                        return alert(`هذا العميل عليه مديونية بـ ${debtAmt} ج لا يمكن عمل فاتورة جديدة به`);
                     }
                 }
 
@@ -1543,10 +1513,10 @@
                     }
                 }
 
-                const subTotal = r2(cart.reduce((a,b)=>a+(b.currentPrice*b.qty),0));
+                const subTotal = cart.reduce((a,b)=>a+(b.currentPrice*b.qty),0);
                 const discountVal = parseFloat(discount) || 0;
                 const deliveryVal = parseFloat(deliveryFee) || 0;
-                const total = r2(Math.max(0, subTotal - discountVal + deliveryVal)); 
+                const total = Math.max(0, subTotal - discountVal + deliveryVal); 
                 const paid = parseFloat(amountPaid)||0;
 
                 const batch = writeBatch(db);
@@ -1633,14 +1603,14 @@
                 if(!customerName.trim()) return alert("يجب إدخال اسم العميل!");
                 if(!customerPhone.trim()) return alert("يجب إدخال رقم هاتف العميل (واتساب)!");
 
-                const subTotal = r2(cart.reduce((a,b)=>a+(b.currentPrice*b.qty),0));
+                const subTotal = cart.reduce((a,b)=>a+(b.currentPrice*b.qty),0);
                 const discountVal = parseFloat(discount) || 0;
                 const deliveryVal = parseFloat(deliveryFee) || 0;
-                const total = r2(Math.max(0, subTotal - discountVal + deliveryVal)); 
+                const total = Math.max(0, subTotal - discountVal + deliveryVal); 
                 const paid = parseFloat(amountPaid)||0;
-                const currentRemaining = r2(total - paid);
+                const currentRemaining = total - paid;
 
-                const currentItemsStr = cart.map(i=>`• ${i.name} (x${i.qty}) = ${r2(i.qty*i.currentPrice)} ج`).join('\n');
+                const currentItemsStr = cart.map(i=>`• ${i.name} (x${i.qty}) = ${i.qty*i.currentPrice} ج`).join('\n');
                 
                 let msg = '';
 
@@ -1657,37 +1627,37 @@
                     
                     msg = `*كشف حساب وفاتورة استوديو بولا عماد*\nالعميل: ${customerName}\n================\n\n`;
                     msg += `*تفاصيل أوردر اليوم:*\n${currentItemsStr}\n`;
-                    if (deliveryVal > 0) msg += `دليفري: ${r2(deliveryVal)} ج\n`;
-                    msg += `الإجمالي: ${r2(total)} ج | المدفوع: ${r2(paid)} ج | *الباقي: ${r2(currentRemaining)} ج*\n\n`;
+                    if (deliveryVal > 0) msg += `دليفري: ${deliveryVal} ج\n`;
+                    msg += `الإجمالي: ${total} ج | المدفوع: ${paid} ج | *الباقي: ${currentRemaining} ج*\n\n`;
                     
                     if (unpaidOrders.length > 0) {
                         msg += `================\n*الفواتير السابقة المعلقة:*\n\n`;
                         unpaidOrders.forEach((o) => {
                             msg += `*فاتورة (${o.dateString}):*\n`;
                             o.items.forEach(item => {
-                                msg += `- ${item.name} (x${item.qty}) = ${r2(item.qty * item.currentPrice)}ج\n`;
+                                msg += `- ${item.name} (x${item.qty}) = ${item.qty * item.currentPrice}ج\n`;
                             });
-                            msg += `*الباقي من الفاتورة: ${r2(o.remaining)} ج*\n\n`;
+                            msg += `*الباقي من الفاتورة: ${o.remaining} ج*\n\n`;
                         });
                     }
                     
                     const totalDebtIncludingCurrent = previousDebt + currentRemaining;
                     msg += `================\n`;
                     if (previousDebt > 0) {
-                        msg += `*إجمالي المديونيات السابقة:* ${r2(previousDebt)} ج\n`;
+                        msg += `*إجمالي المديونيات السابقة:* ${previousDebt} ج\n`;
                     }
-                    msg += `*إجمالي المديونية الكلية (القديم + الجديد):* ${r2(totalDebtIncludingCurrent)} ج\n`;
+                    msg += `*إجمالي المديونية الكلية (القديم + الجديد):* ${totalDebtIncludingCurrent} ج\n`;
                     
                     if (activeCustomer && (activeCustomer.walletBalance || 0) > 0) {
-                        msg += `*رصيد محفظتك لدينا:* ${r2(activeCustomer.walletBalance)} ج\n`;
+                        msg += `*رصيد محفظتك لدينا:* ${activeCustomer.walletBalance} ج\n`;
                     }
 
                     msg += getCustomerFooter(customerName, customerPhone);
 
                 } else {
                     msg = `*فاتورة استوديو بولا عماد*\nالعميل: ${customerName}\n--------------\n${currentItemsStr}\n--------------\n`;
-                    if (deliveryVal > 0) msg += `دليفري: ${r2(deliveryVal)} ج\n`;
-                    msg += `الإجمالي: ${r2(total)} ج\nالمدفوع: ${r2(paid)} ج\n*الباقي: ${r2(currentRemaining)} ج*\n${getCustomerFooter(customerName, customerPhone)}`;
+                    if (deliveryVal > 0) msg += `دليفري: ${deliveryVal} ج\n`;
+                    msg += `الإجمالي: ${total} ج\nالمدفوع: ${paid} ج\n*الباقي: ${currentRemaining} ج*\n${getCustomerFooter(customerName, customerPhone)}`;
                 }
                 
                 window.open(`https://wa.me/2${customerPhone}?text=${encodeURIComponent(msg)}`, '_blank');
@@ -1753,10 +1723,10 @@
       <tbody>${itemsRows}</tbody>
     </table>
     <div class="totals">
-      ${(order.deliveryFee > 0) ? `<div class="row"><span>دليفري</span><span>${r2(order.deliveryFee)} ج</span></div>` : ''}
-      <div class="row"><span>الإجمالي</span><span>${r2(order.total)} ج</span></div>
-      <div class="row"><span>المدفوع</span><span>${r2(order.paid)} ج</span></div>
-      <div class="row total-final"><span>الباقي</span><span>${r2(order.remaining)} ج</span></div>
+      ${(order.deliveryFee > 0) ? `<div class="row"><span>دليفري</span><span>${order.deliveryFee} ج</span></div>` : ''}
+      <div class="row"><span>الإجمالي</span><span>${order.total} ج</span></div>
+      <div class="row"><span>المدفوع</span><span>${order.paid} ج</span></div>
+      <div class="row total-final"><span>الباقي</span><span>${order.remaining} ج</span></div>
     </div>
     <div class="footer">شكراً لتعاملكم معنا ✨<br>استوديو بولا عماد</div>
   </div>
@@ -1886,7 +1856,7 @@
 
                 const amountToPay = Math.min(totalDebt, currentWallet);
 
-                if(!window.confirm(`سيتم خصم ${r2(amountToPay)} ج من محفظة العميل لسداد المديونيات. تأكيد؟`)) return;
+                if(!window.confirm(`سيتم خصم ${amountToPay} ج من محفظة العميل لسداد المديونيات. تأكيد؟`)) return;
 
                 try {
                     const batch = writeBatch(db);
@@ -1979,9 +1949,9 @@
                     unpaidOrders.forEach((o) => {
                         msg += `*فاتورة بتاريخ (${o.dateString})*\n`;
                         o.items.forEach(item => {
-                            msg += `- ${item.name} (x${item.qty}) = ${r2(item.qty * item.currentPrice)}ج\n`;
+                            msg += `- ${item.name} (x${item.qty}) = ${item.qty * item.currentPrice}ج\n`;
                         });
-                        msg += `الإجمالي: ${r2(o.total)}ج | المدفوع: ${r2(o.paid)}ج | *الباقي: ${r2(o.remaining)}ج*\n\n`;
+                        msg += `الإجمالي: ${o.total}ج | المدفوع: ${o.paid}ج | *الباقي: ${o.remaining}ج*\n\n`;
                     });
                 }
 
@@ -1989,11 +1959,11 @@
 
                 msg += `================\n`;
                 if(totalDebt > 0) {
-                    msg += `*إجمالي المديونية الحالية:* ${r2(totalDebt)} ج\n`;
+                    msg += `*إجمالي المديونية الحالية:* ${totalDebt} ج\n`;
                 }
                 
                 if ((activeCustomer.walletBalance || 0) > 0) {
-                    msg += `*رصيد محفظتك لدينا:* ${r2(activeCustomer.walletBalance)} ج\n`;
+                    msg += `*رصيد محفظتك لدينا:* ${activeCustomer.walletBalance} ج\n`;
                 }
 
                 msg += getCustomerFooter(activeCustomer.name, activeCustomer.phone);
@@ -2067,7 +2037,7 @@
             };
 
             const buildOrderText = (order) => {
-                const itemsStr = (order.items || []).map(i => `• ${i.name} (x${i.qty}) = ${r2((i.qty * (i.currentPrice || i.price || 0)))} ج`).join('\n');
+                const itemsStr = (order.items || []).map(i => `• ${i.name} (x${i.qty}) = ${(i.qty * (i.currentPrice || i.price || 0))} ج`).join('\n');
                 return [
                     'استوديو ومكتب بولا عماد',
                     '========================',
@@ -2188,10 +2158,10 @@
             };
 
             const buildDraftOrderFromCart = () => {
-                const subTotal = r2(cart.reduce((a,b)=>a+(b.currentPrice*b.qty),0));
+                const subTotal = cart.reduce((a,b)=>a+(b.currentPrice*b.qty),0);
                 const discountVal = parseFloat(discount) || 0;
                 const deliveryVal = parseFloat(deliveryFee) || 0;
-                const total = r2(Math.max(0, subTotal - discountVal + deliveryVal));
+                const total = Math.max(0, subTotal - discountVal + deliveryVal);
                 const paid = parseFloat(amountPaid)||0;
                 return {
                     customerName: customerName.trim() || 'عميل',
@@ -2347,8 +2317,8 @@
                 if (isNaN(paid) || paid < 0) return alert("المبلغ غير صحيح");
                 const oldPaid = parseFloat(editingOrder.paid) || 0;
                 const diff = paid - oldPaid;
-                const remaining = r2(editingOrder.total - paid);
-                if (paid > editingOrder.total && !window.confirm(`المبلغ (${r2(paid)} ج) أكبر من إجمالي الفاتورة (${r2(editingOrder.total)} ج). هل تريد المتابعة؟`)) return;
+                const remaining = editingOrder.total - paid;
+                if (paid > editingOrder.total && !window.confirm(`المبلغ (${paid} ج) أكبر من إجمالي الفاتورة (${editingOrder.total} ج). هل تريد المتابعة؟`)) return;
                 try {
                     const batch = writeBatch(db);
                     batch.update(doc(db, 'artifacts', appId, 'public', 'data', 'orders', editingOrder.id), {
@@ -2464,21 +2434,21 @@
                                     <Banknote size={18}/>
                                     <div className="text-xs font-black">
                                         <span className="block text-[9px] text-emerald-500 uppercase">الدرج (اليوم)</span>
-                                        {r2(headerStats.drawer)} ج
+                                        {headerStats.drawer} ج
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2 px-3 py-1 bg-blue-100/50 text-blue-700 rounded-xl">
                                     <Smartphone size={18}/>
                                     <div className="text-xs font-black">
                                         <span className="block text-[9px] text-blue-500 uppercase">محفظة</span>
-                                        {r2(headerStats.wallet)} ج
+                                        {headerStats.wallet} ج
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2 px-3 py-1 bg-indigo-100/50 text-indigo-700 rounded-xl">
                                     <TrendingUp size={18}/>
                                     <div className="text-xs font-black">
                                         <span className="block text-[9px] text-indigo-500 uppercase">الإجمالي اليومي</span>
-                                        {r2(headerStats.total)} ج
+                                        {headerStats.total} ج
                                     </div>
                                 </div>
                             </div>
@@ -2533,7 +2503,7 @@
                                     }).slice(0,80).map(o => (
                                         <button key={o.id} onClick={()=>{setWaSelectedOrder(o); setWaFiles([]);}} className={`w-full text-right p-3 rounded-xl border ${waSelectedOrder?.id===o.id ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50 border-transparent'}`}>
                                             <div className="font-black text-slate-800">{o.customerName || 'بدون اسم'}</div>
-                                            <div className="text-[11px] text-slate-500 font-bold">{o.customerPhone || '—'} • {o.dateString} • {r2(o.total)} ج</div>
+                                            <div className="text-[11px] text-slate-500 font-bold">{o.customerPhone || '—'} • {o.dateString} • {o.total} ج</div>
                                         </button>
                                     ))}
                                 </div>
@@ -2679,7 +2649,7 @@
                                                         </div>
                                                         <div className="text-left">
                                                             <div className="text-[10px] text-slate-400 font-bold">{o.dateString}</div>
-                                                            <div className="text-sm font-black text-amber-700">{r2(o.total)} ج</div>
+                                                            <div className="text-sm font-black text-amber-700">{o.total} ج</div>
                                                         </div>
                                                     </div>
                                                     <div className="text-xs text-slate-600 space-y-0.5 mb-2">
@@ -2688,10 +2658,10 @@
                                                         ))}
                                                     </div>
                                                     <div className="flex flex-wrap gap-2 text-[10px] font-bold text-slate-500">
-                                                        <span>مدفوع: {r2(o.paid)} ج</span>
-                                                        <span>باقي: {r2(o.remaining)} ج</span>
+                                                        <span>مدفوع: {o.paid} ج</span>
+                                                        <span>باقي: {o.remaining} ج</span>
                                                         {o.employeeName && <span>موظف: {o.employeeName}</span>}
-                                                        {o.deliveryFee > 0 && <span>دليفري: {r2(o.deliveryFee)} ج</span>}
+                                                        {o.deliveryFee > 0 && <span>دليفري: {o.deliveryFee} ج</span>}
                                                     </div>
                                                 </div>
                                             ))}
@@ -2714,7 +2684,6 @@
                                         {[
                                             {id: 'all', n: 'الكل', i: <Layers size={14}/>},
                                             {id: 'laser', n: 'ليزر', i: <Zap size={14}/>},
-                                            {id: 'printondoor', n: 'طباعة ان دور', i: <Printer size={14}/>},
                                             {id: 'printing', n: 'خامات طباعة', i: <Camera size={14}/>},
                                             {id: 'other', n: 'أخرى', i: <Package size={14}/>},
                                             ...((appSettings.itemCategories || []).map(c => ({id: 'cat:'+c, n: c, i: <Package size={14}/>})))
@@ -2760,16 +2729,13 @@
 
                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                     {salesItemsFiltered.map(item => {
-                                        const price = item.soldByMeter === true
-                                            ? (isWholesale ? (item.meterWholesalePrice || item.meterUnitPrice || item.price) : (item.meterUnitPrice || item.price))
-                                            : (isWholesale ? (item.wholesalePrice || item.price) : item.price);
+                                        const price = isWholesale ? (item.wholesalePrice || item.price) : item.price;
                                         return (
                                             <button key={item.id} onClick={()=> handleItemClick(item)} className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-md transition text-center relative group">
                                                 <div className="font-black text-slate-800 mb-1">{item.name}</div>
-                                                <div className={`font-black text-xl ${isWholesale ? 'text-amber-600' : 'text-emerald-600'}`}>{r2(price)} ج{item.soldByMeter === true ? ' / متر' : ''}</div>
+                                                <div className={`font-black text-xl ${isWholesale ? 'text-amber-600' : 'text-emerald-600'}`}>{price} ج</div>
                                                 {item.isLaser && <Zap size={14} className="absolute top-4 left-4 text-amber-500"/>}
                                                 {item.isPrintingMaterial && <Camera size={14} className="absolute top-4 left-4 text-blue-500"/>}
-                                                {item.isPrintOnDoor && <Printer size={14} className="absolute top-4 left-4 text-cyan-500"/>}
                                             </button>
                                         );
                                     })}
@@ -2790,13 +2756,13 @@
                                     {cart.map((c,idx) => (
                                         <div key={idx} className="flex justify-between text-xs font-bold bg-slate-50 p-3 rounded-xl">
                                             <span className="truncate flex-1">{c.name} <span className="text-emerald-600 font-bold">x{c.qty}</span></span>
-                                            <span>{r2(c.currentPrice * c.qty)}ج</span>
+                                            <span>{c.currentPrice * c.qty}ج</span>
                                             <button onClick={()=>setCart(cart.filter((_,i)=>i!==idx))} className="text-red-500 mr-2"><X size={16}/></button>
                                         </div>
                                     ))}
                                 </div>
                                 <div className="text-3xl font-black text-center mb-6 text-emerald-800 bg-emerald-50 py-4 rounded-2xl">
-                                     {(r2(cart.reduce((a,b)=>a+(b.currentPrice*b.qty),0)) - (parseFloat(discount)||0) + (parseFloat(deliveryFee)||0)).toFixed(0)} ج
+                                     {(cart.reduce((a,b)=>a+(b.currentPrice*b.qty),0) - (parseFloat(discount)||0) + (parseFloat(deliveryFee)||0)).toFixed(0)} ج
                                 </div>
                                 <div className="space-y-2">
                                      <div className="flex items-center gap-2 bg-slate-100 rounded-xl p-1 mb-2">
@@ -2836,7 +2802,7 @@
                                         <button onClick={()=>setPaymentMethod('wallet')} className={`flex-1 py-2 rounded-lg text-xs font-black ${paymentMethod==='wallet'?'bg-blue-600 text-white shadow-md':'bg-slate-100'}`}>محفظة</button>
                                      </div>
                                      {(() => {
-                                        const currentTotal = r2(Math.max(0, r2(cart.reduce((a,b)=>a+(b.currentPrice*b.qty),0)) - (parseFloat(discount)||0) + (parseFloat(deliveryFee)||0)));
+                                        const currentTotal = Math.max(0, cart.reduce((a,b)=>a+(b.currentPrice*b.qty),0) - (parseFloat(discount)||0) + (parseFloat(deliveryFee)||0));
                                         const isSmall = currentTotal < 5;
                                         const canSave = isWhatsAppSent || (isSmall && !customerPhone.trim());
                                         return (
@@ -2894,14 +2860,14 @@
                             </div>
 
                             <div className="bg-red-50 p-6 rounded-[2.5rem] border border-red-100">
-                                <h3 className="font-black text-red-800 mb-4 flex items-center gap-2"><MinusCircle size={18}/> مصروفات اليوم ({r2(expenses.filter(e=>e.dateString===today).reduce((s,e)=>s+e.amount,0))} ج)</h3>
+                                <h3 className="font-black text-red-800 mb-4 flex items-center gap-2"><MinusCircle size={18}/> مصروفات اليوم ({expenses.filter(e=>e.dateString===today).reduce((s,e)=>s+e.amount,0)} ج)</h3>
                                 <div className="space-y-2 max-h-32 overflow-y-auto scrollbar-hide">
                                     {expenses.filter(e=>e.dateString===today).length === 0 ? <p className="text-center text-red-300 font-black text-xs">لا توجد مصاريف اليوم</p> : 
                                      expenses.filter(e=>e.dateString===today).map(e=>(
                                         <div key={e.id} className="flex justify-between items-center bg-white p-3 rounded-xl shadow-sm group">
                                             <div>
                                                 <div className="font-bold text-slate-700 text-xs">{e.description}</div>
-                                                <div className="font-black text-red-600 text-xs">{r2(e.amount)} ج</div>
+                                                <div className="font-black text-red-600 text-xs">{e.amount} ج</div>
                                             </div>
                                             <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition">
                                                 <button onClick={()=>setEditingExpense(e)} className="p-2 bg-blue-50 text-blue-500 rounded-lg hover:bg-blue-100"><Edit size={12}/></button>
@@ -2936,10 +2902,10 @@
                                             <button onClick={()=>{setDeleteConfirmModal(order); setDeleteStep(1); setDeleteReason(''); setDeleteEmployee('');}} className="text-slate-200 group-hover:text-red-500 transition"><Trash2 size={16}/></button>
                                         </div>
                                         <div className="space-y-1 mb-6 text-[11px] font-bold text-slate-500 bg-slate-50 p-3 rounded-2xl border border-slate-100 max-h-24 overflow-y-auto">
-                                            {order.items.map((i,idx)=><div key={idx} className="flex justify-between"><span>• {i.name} {i.isPrinting ? `(${i.qty}م²)` : `(x${i.qty})`}</span><span>{r2(Math.ceil(i.qty*i.currentPrice))} ج</span></div>)}
+                                            {order.items.map((i,idx)=><div key={idx} className="flex justify-between"><span>• {i.name} {i.isPrinting ? `(${i.qty}م²)` : `(x${i.qty})`}</span><span>{Math.ceil(i.qty*i.currentPrice)} ج</span></div>)}
                                         </div>
                                         <div className="flex justify-between text-sm font-black mb-4">
-                                            <div className="text-emerald-700">الإجمالي: {r2(order.total)}</div>
+                                            <div className="text-emerald-700">الإجمالي: {order.total}</div>
                                             <div className={order.remaining > 0 ? "text-red-600" : "text-slate-500"}>الباقي: {order.remaining}</div>
                                         </div>
                                         
@@ -2961,8 +2927,8 @@
                                                 <FolderPlus size={14}/> إنشاء فولدر
                                             </button>
                                             <button onClick={() => {
-                                                const itemsStr = order.items.map(i=>`• ${i.name} (x${i.qty}) = ${r2(i.qty*i.currentPrice)} ج`).join('\n');
-                                                const msg = `*فاتورة استوديو بولا عماد*\nالعميل: ${order.customerName}\n--------------\n${itemsStr}\n--------------\nالإجمالي: ${r2(order.total)} ج\nالمدفوع: ${r2(order.paid)} ج\n*الباقي: ${r2(order.remaining)} ج*\n${getCustomerFooter(order.customerName, order.customerPhone)}`;
+                                                const itemsStr = order.items.map(i=>`• ${i.name} (x${i.qty}) = ${i.qty*i.currentPrice} ج`).join('\n');
+                                                const msg = `*فاتورة استوديو بولا عماد*\nالعميل: ${order.customerName}\n--------------\n${itemsStr}\n--------------\nالإجمالي: ${order.total} ج\nالمدفوع: ${order.paid} ج\n*الباقي: ${order.remaining} ج*\n${getCustomerFooter(order.customerName, order.customerPhone)}`;
                                                 window.open(`https://wa.me/2${order.customerPhone || ''}?text=${encodeURIComponent(msg)}`, '_blank');
                                             }} className="bg-emerald-50 text-emerald-600 py-3 rounded-xl font-black text-xs flex items-center justify-center gap-2 border border-emerald-100">
                                                 <Send size={14}/> واتساب
@@ -3099,14 +3065,14 @@
                                 ).map(item => (
                                     <div key={item.id} className={`bg-white p-6 rounded-3xl shadow-sm border relative group flex flex-col justify-between min-h-[160px] transition-all ${item.stock < 5 && !item.isPrintingMaterial && !item.isPrinting ? 'border-red-200 bg-red-50/30' : 'border-slate-100'}`}>
                                         <div className="absolute top-4 left-4 text-slate-300">
-                                            {item.isLaser ? <Zap size={16} className="text-amber-500"/> : item.isPrintOnDoor ? <Printer size={16} className="text-cyan-500"/> : item.isPrintingMaterial ? <Camera size={16} className="text-blue-500"/> : null}
+                                            {item.isLaser ? <Zap size={16} className="text-amber-500"/> : item.isPrintingMaterial ? <Camera size={16} className="text-blue-500"/> : null}
                                         </div>
 
                                         <div>
                                             <div className="text-sm font-black text-slate-700 pr-2 border-r-4 border-slate-200 mb-2">{item.name}{item.isTemporary && item.tempEmployee ? ` (${item.tempEmployee})` : ''}{item.isTemporary ? <span className="mr-2 text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-lg">مؤقت</span> : null}</div>
                                             <div className="flex gap-2 text-xs font-bold mb-4">
-                                                <span className="bg-emerald-50 text-emerald-700 px-2 py-1 rounded">ق: {r2(item.price)}ج</span>
-                                                <span className="bg-amber-50 text-amber-700 px-2 py-1 rounded">ج: {r2(item.wholesalePrice||item.price)}ج</span>
+                                                <span className="bg-emerald-50 text-emerald-700 px-2 py-1 rounded">ق: {item.price}ج</span>
+                                                <span className="bg-amber-50 text-amber-700 px-2 py-1 rounded">ج: {item.wholesalePrice||item.price}ج</span>
                                             </div>
                                         </div>
 
@@ -3163,8 +3129,7 @@
                                                 category: item.category || '',
                                                 linkedItemId: item.linkedItemId || '',
                                                 soldByMeter: !!item.soldByMeter,
-                                                meterUnitPrice: item.meterUnitPrice || '',
-                                                meterWholesalePrice: item.meterWholesalePrice || ''
+                                                meterUnitPrice: item.meterUnitPrice || ''
                                             });
                                         }} className="mt-4 bg-slate-900 text-white px-6 py-2 rounded-xl text-xs font-black shadow-lg hover:scale-105 transition w-full">تعديل الصنف</button>
                                     </div>
@@ -3259,8 +3224,8 @@
                                             <div className="font-black text-xl text-slate-800 mb-1">{c.name}</div>
                                             <div className="text-xs text-slate-400 font-bold mb-4">{c.phone}</div>
                                             <div className="bg-slate-50 p-4 rounded-2xl mb-4 space-y-2 flex-1">
-                                                <div className="flex justify-between text-xs font-bold text-slate-500"><span>إجمالي المسحوبات:</span><span>{r2(total)} ج</span></div>
-                                                <div className={`flex justify-between text-sm font-black border-t border-slate-200 pt-2 ${debt > 0 ? 'text-red-600' : 'text-slate-600'}`}><span>المديونية الحالية:</span><span>{r2(debt)} ج</span></div>
+                                                <div className="flex justify-between text-xs font-bold text-slate-500"><span>إجمالي المسحوبات:</span><span>{total} ج</span></div>
+                                                <div className={`flex justify-between text-sm font-black border-t border-slate-200 pt-2 ${debt > 0 ? 'text-red-600' : 'text-slate-600'}`}><span>المديونية الحالية:</span><span>{debt} ج</span></div>
                                             </div>
                                             <button onClick={() => setCustomerDetailsModal(c)} className="w-full bg-slate-900 text-white py-3 rounded-xl font-black text-sm flex items-center justify-center gap-2 hover:bg-black transition shadow-lg mt-auto">
                                                 <FileText size={16}/> عرض تفاصيل وكشف حساب العميل
@@ -3332,11 +3297,11 @@
                                             <div className="flex gap-4">
                                                 <div className="bg-red-50 border-2 border-red-100 p-4 rounded-[2rem] flex-1 flex flex-col items-center justify-center text-center">
                                                     <div className="text-xs font-black text-red-500 mb-1">إجمالي المديونية</div>
-                                                    <div className="text-2xl font-black text-red-700">{r2(totalDebt)} ج</div>
+                                                    <div className="text-2xl font-black text-red-700">{totalDebt} ج</div>
                                                 </div>
                                                 <div className="bg-indigo-50 border-2 border-indigo-100 p-4 rounded-[2rem] flex-1 flex flex-col items-center justify-center text-center">
                                                     <div className="text-xs font-black text-indigo-500 mb-1">رصيد المحفظة</div>
-                                                    <div className="text-2xl font-black text-indigo-700">{r2(walletBalance)} ج</div>
+                                                    <div className="text-2xl font-black text-indigo-700">{walletBalance} ج</div>
                                                     {walletBalance > 0 && (
                                                         <button 
                                                             onClick={() => { setWithdrawAmount(''); setShowWithdrawModal(true); }}
@@ -3381,8 +3346,8 @@
                                                             <div>
                                                                 <div className="text-xs font-black text-slate-500 mb-1">{order.dateString}</div>
                                                                 <div className="flex items-center gap-3 font-black text-sm">
-                                                                    <span className="text-slate-700">إجمالي: {r2(order.total)} ج</span>
-                                                                    <span className="text-red-600">باقي: {r2(order.remaining)} ج</span>
+                                                                    <span className="text-slate-700">إجمالي: {order.total} ج</span>
+                                                                    <span className="text-red-600">باقي: {order.remaining} ج</span>
                                                                 </div>
                                                             </div>
                                                             <div className="flex gap-1 mt-3 md:mt-0 w-full md:w-auto flex-wrap justify-end">
@@ -3397,7 +3362,7 @@
                                                             {order.items.map((i, idx) => (
                                                                 <div key={idx} className="flex justify-between border-b border-slate-100 pb-1">
                                                                     <span className="truncate pr-2 border-r-2 border-indigo-200">• {i.name} (x{i.qty})</span>
-                                                                    <span>{r2(i.qty * i.currentPrice)} ج</span>
+                                                                    <span>{i.qty * i.currentPrice} ج</span>
                                                                 </div>
                                                             ))}
                                                         </div>
@@ -3436,7 +3401,7 @@
                                 <p className="text-slate-400 text-sm font-bold mb-6 leading-relaxed">
                                     {singleOrderPayConfirm.method === 'customer_wallet' 
                                         ? `سيتم خصم ${Math.min(singleOrderPayConfirm.order.remaining, (customers.find(c => c.id === customerDetailsModal?.id) || customerDetailsModal)?.walletBalance || 0)} ج من محفظة العميل لسداد هذه الفاتورة. تأكيد؟`
-                                        : `سيتم تسديد مبلغ ${r2(singleOrderPayConfirm.order.remaining)} ج عن طريق ${singleOrderPayConfirm.method === 'cash' ? 'الدرج' : 'محفظة فودافون'}. تأكيد؟`
+                                        : `سيتم تسديد مبلغ ${singleOrderPayConfirm.order.remaining} ج عن طريق ${singleOrderPayConfirm.method === 'cash' ? 'الدرج' : 'محفظة فودافون'}. تأكيد؟`
                                     }
                                 </p>
                                 <div className="flex gap-2">
@@ -3456,7 +3421,7 @@
                                 </div>
                                 <h3 className="text-xl font-black mb-2 text-white">سحب العميل</h3>
                                 <p className="text-slate-400 text-sm font-bold mb-4">
-                                    رصيد المحفظة الحالي: {r2((customers.find(c => c.id === customerDetailsModal.id) || customerDetailsModal).walletBalance || 0)} ج
+                                    رصيد المحفظة الحالي: {(customers.find(c => c.id === customerDetailsModal.id) || customerDetailsModal).walletBalance || 0} ج
                                 </p>
                                 <input 
                                     type="number" 
@@ -3512,7 +3477,7 @@
                                                     <div>
                                                         <div className="font-black text-slate-800">{c.name || 'بدون اسم'}</div>
                                                         <div className="text-xs text-slate-400 font-bold">{c.phone}</div>
-                                                        <div className="text-xs text-indigo-500 font-bold mt-1">{c.count} عملية | إجمالي {r2(c.total)} ج</div>
+                                                        <div className="text-xs text-indigo-500 font-bold mt-1">{c.count} عملية | إجمالي {c.total} ج</div>
                                                     </div>
                                                 </div>
                                                 <button 
@@ -3583,14 +3548,14 @@
                                                         <div className="font-black text-lg text-slate-800">{order.customerName}</div>
                                                         <div className="text-xs font-bold text-slate-500 mb-2"><Smartphone size={12} className="inline mr-1"/>{order.customerPhone || 'بدون رقم'}</div>
                                                         <div className="bg-red-50 text-red-600 px-3 py-1 rounded-lg text-sm font-black inline-block">
-                                                            الباقي: {r2(order.remaining)} ج
+                                                            الباقي: {order.remaining} ج
                                                         </div>
                                                         <div className="text-[10px] text-slate-400 font-bold mt-2">متأخر منذ {diffDays} أيام ({order.dateString})</div>
                                                     </div>
                                                     
                                                     <button onClick={() => {
-                                                        const itemsStr = order.items.map(i=>`• ${i.name} (x${i.qty}) = ${r2(i.qty*i.currentPrice)} ج`).join('\n');
-                                                        const msg = `*استوديو بولا عماد*\nأهلاً بك أ. ${order.customerName}\nبرجاء التفضل باستلام الأوردر الخاص بك وتسديد المديونية في أقرب وقت.\n\n*تفاصيل الأوردر:*\n${itemsStr}\n\n*المبلغ المتبقي لحساب الاستوديو:* ${r2(order.remaining)} ج\n${getCustomerFooter(order.customerName, order.customerPhone)}`;
+                                                        const itemsStr = order.items.map(i=>`• ${i.name} (x${i.qty}) = ${i.qty*i.currentPrice} ج`).join('\n');
+                                                        const msg = `*استوديو بولا عماد*\nأهلاً بك أ. ${order.customerName}\nبرجاء التفضل باستلام الأوردر الخاص بك وتسديد المديونية في أقرب وقت.\n\n*تفاصيل الأوردر:*\n${itemsStr}\n\n*المبلغ المتبقي لحساب الاستوديو:* ${order.remaining} ج\n${getCustomerFooter(order.customerName, order.customerPhone)}`;
                                                         window.open(`https://wa.me/2${order.customerPhone || ''}?text=${encodeURIComponent(msg)}`, '_blank');
                                                     }} className="w-full md:w-auto bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-xl font-black text-sm flex items-center justify-center gap-2 transition shadow-md whitespace-nowrap">
                                                         <Send size={18}/> إرسال رسالة تذكير
@@ -3695,7 +3660,7 @@
                                                         </div>
                                                         <div className="space-y-1 text-xs">
                                                             <div className="flex justify-between text-slate-500 font-bold"><span>إجمالي الطلبات:</span><span>{salesCount}</span></div>
-                                                            <div className="flex justify-between text-slate-500 font-bold"><span>مبيعات (مسددة):</span><span>{r2(totalSalesForComm)} ج</span></div>
+                                                            <div className="flex justify-between text-slate-500 font-bold"><span>مبيعات (مسددة):</span><span>{totalSalesForComm} ج</span></div>
                                                             <div className="flex justify-between text-indigo-600 font-black border-t border-slate-100 pt-1 mt-1"><span>العمولة المستحقة:</span><span>{commission.toFixed(1)} ج</span></div>
                                                         </div>
                                                     </div>
@@ -3719,7 +3684,7 @@
                                                         {log.employeeName && <div className="text-[10px] text-slate-500 font-bold mt-1">أنشأ الفاتورة: {log.employeeName}</div>}
                                                         {log.deletedByEmployee && <div className="text-[10px] text-red-600 font-black mt-1">حذف بواسطة: {log.deletedByEmployee}</div>}
                                                     </div>
-                                                    <div className="text-sm font-bold text-red-600">القيمة: {r2(log.total)} ج</div>
+                                                    <div className="text-sm font-bold text-red-600">القيمة: {log.total} ج</div>
                                                     <div className="bg-red-100 px-3 py-1 rounded-lg text-xs font-black text-red-700 flex items-center gap-1">
                                                         <ClipboardList size={12}/> {log.reason}
                                                     </div>
@@ -3801,15 +3766,15 @@
                                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                                     <div className="p-6 bg-emerald-50 rounded-[2rem] border border-emerald-100 text-center">
                                                         <div className="text-xs text-emerald-600 font-black mb-2 uppercase">دخل سنة {reportYear}</div>
-                                                        <div className="text-3xl font-black text-emerald-800">{r2(totalInc)} ج</div>
+                                                        <div className="text-3xl font-black text-emerald-800">{totalInc} ج</div>
                                                     </div>
                                                     <div className="p-6 bg-red-50 rounded-[2rem] border border-red-100 text-center">
                                                         <div className="text-xs text-red-600 font-black mb-2 uppercase">مصاريف سنة {reportYear}</div>
-                                                        <div className="text-3xl font-black text-red-800">{r2(totalExp)} ج</div>
+                                                        <div className="text-3xl font-black text-red-800">{totalExp} ج</div>
                                                     </div>
                                                     <div className="p-6 bg-slate-100 rounded-[2rem] border border-slate-200 text-center">
                                                         <div className="text-xs text-slate-500 font-black mb-2 uppercase">صافي ربح السنة</div>
-                                                        <div className="text-3xl font-black text-slate-800">{r2(totalInc - totalExp)} ج</div>
+                                                        <div className="text-3xl font-black text-slate-800">{totalInc - totalExp} ج</div>
                                                     </div>
                                                 </div>
 
@@ -3835,7 +3800,7 @@
                                                                 <div 
                                                                     className={`w-full rounded-t-lg transition-all ${m.mInc > 0 ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-slate-200'}`}
                                                                     style={{height: `${Math.max(4, (m.mInc / maxInc) * 100)}%`}}
-                                                                    title={`${m.monthName}: ${r2(m.mInc)} ج`}
+                                                                    title={`${m.monthName}: ${m.mInc} ج`}
                                                                 />
                                                                 <div className="text-[9px] font-bold text-slate-500">{m.monthName}</div>
                                                             </div>
@@ -3872,7 +3837,7 @@
                                                                         <div className="font-black text-lg text-slate-700">{monthName}</div>
                                                                     </div>
                                                                     <div className="text-left">
-                                                                        <div className={`text-xl font-black ${mNet >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>{r2(mNet)} ج</div>
+                                                                        <div className={`text-xl font-black ${mNet >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>{mNet} ج</div>
                                                                         <div className="text-[10px] text-slate-400 font-bold">د: {mInc} | ص: {mExp}</div>
                                                                     </div>
                                                                 </div>
@@ -3911,9 +3876,9 @@
                                                                                             className={`p-3 rounded-2xl text-center border cursor-pointer transition relative bg-slate-50 border-slate-100 hover:border-emerald-200`}
                                                                                         >
                                                                                             <div className={`text-[10px] font-black mb-1 text-slate-400`}>{date.split('-')[2]} / {date.split('-')[1]}</div>
-                                                                                            <div className="text-[11px] font-black text-emerald-600">درج: {r2(drawer)} ج</div>
-                                                                                            <div className="text-[11px] font-black text-blue-600">محفظة: {r2(wallet)} ج</div>
-                                                                                            <div className={`border-t mt-2 pt-1 text-xs font-black border-slate-200 ${dayNet>=0?'text-slate-800':'text-red-600'}`}>{r2(dayNet)} ج</div>
+                                                                                            <div className="text-[11px] font-black text-emerald-600">درج: {drawer} ج</div>
+                                                                                            <div className="text-[11px] font-black text-blue-600">محفظة: {wallet} ج</div>
+                                                                                            <div className={`border-t mt-2 pt-1 text-xs font-black border-slate-200 ${dayNet>=0?'text-slate-800':'text-red-600'}`}>{dayNet} ج</div>
                                                                                         </div>
                                                                                     );
                                                                                 })}
@@ -3960,7 +3925,6 @@
                                             if(stockInput) stockInput.style.display = 'none';
                                             document.getElementById('ni-islaser')?.classList.remove('border-indigo-500', 'bg-indigo-50');
                                             document.getElementById('ni-isprinting')?.classList.remove('border-blue-500', 'bg-blue-50');
-                                            document.getElementById('ni-ispod')?.classList.remove('border-cyan-500', 'bg-cyan-50');
                                         }
                                     }}
                                 >
@@ -3985,10 +3949,7 @@
                                     <span className="font-black text-sm text-slate-600">✓ هل هذا المنتج يباع بالمتر؟</span>
                                 </div>
                                 <div id="ni-meter-price-wrap" style={{display: 'none'}} className="mb-4">
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <input id="ni-meter-price" type="number" className="w-full p-3 bg-blue-50 rounded-xl font-black text-center border-2 border-blue-200 outline-none" placeholder="سعر القطاعي (للمتر)"/>
-                                        <input id="ni-meter-wholesale-price" type="number" className="w-full p-3 bg-amber-50 rounded-xl font-black text-center border-2 border-amber-200 outline-none" placeholder="سعر الجملة (للمتر)"/>
-                                    </div>
+                                    <input id="ni-meter-price" type="number" className="w-full p-3 bg-blue-50 rounded-xl font-black text-center border-2 border-blue-200 outline-none" placeholder="سعر المتر (جنيه)"/>
                                 </div>
 
                                 <div className="flex gap-4 mb-6">
@@ -3997,7 +3958,7 @@
                                           onClick={(e)=>{
                                              const el = e.currentTarget;
                                              if(el.classList.contains('border-indigo-500')) el.classList.remove('border-indigo-500', 'bg-indigo-50');
-                                             else { el.classList.add('border-indigo-500', 'bg-indigo-50'); document.getElementById('ni-isprinting')?.classList.remove('border-blue-500', 'bg-blue-50'); document.getElementById('ni-ispod')?.classList.remove('border-cyan-500', 'bg-cyan-50'); }
+                                             else { el.classList.add('border-indigo-500', 'bg-indigo-50'); document.getElementById('ni-isprinting')?.classList.remove('border-blue-500', 'bg-blue-50'); }
                                           }}>
                                          <Zap className="text-indigo-500"/>
                                          <span className="font-black text-xs text-slate-500">منتج ليزر</span>
@@ -4008,27 +3969,10 @@
                                           onClick={(e)=>{
                                              const el = e.currentTarget;
                                              if(el.classList.contains('border-blue-500')) el.classList.remove('border-blue-500', 'bg-blue-50');
-                                             else { el.classList.add('border-blue-500', 'bg-blue-50'); document.getElementById('ni-islaser')?.classList.remove('border-indigo-500', 'bg-indigo-50'); document.getElementById('ni-ispod')?.classList.remove('border-cyan-500', 'bg-cyan-50'); }
+                                             else { el.classList.add('border-blue-500', 'bg-blue-50'); document.getElementById('ni-islaser')?.classList.remove('border-indigo-500', 'bg-indigo-50'); }
                                           }}>
                                          <Camera className="text-blue-500"/>
                                          <span className="font-black text-xs text-slate-500">طباعة وتصوير</span>
-                                     </div>
-
-                                     <div className="flex-1 p-4 rounded-2xl border-2 border-slate-100 cursor-pointer flex flex-col items-center gap-2 transition"
-                                          id="ni-ispod"
-                                          onClick={(e)=>{
-                                             const el = e.currentTarget;
-                                             if(el.classList.contains('border-cyan-500')) el.classList.remove('border-cyan-500', 'bg-cyan-50');
-                                             else {
-                                                 el.classList.add('border-cyan-500', 'bg-cyan-50');
-                                                 document.getElementById('ni-islaser')?.classList.remove('border-indigo-500', 'bg-indigo-50');
-                                                 document.getElementById('ni-isprinting')?.classList.remove('border-blue-500', 'bg-blue-50');
-                                                 document.getElementById('ni-nostock')?.classList.remove('border-emerald-500', 'bg-emerald-50');
-                                                 const si = document.getElementById('ni-s'); if (si) si.style.display = '';
-                                             }
-                                          }}>
-                                         <Printer className="text-cyan-500"/>
-                                         <span className="font-black text-xs text-slate-500">طباعة ان دور</span>
                                      </div>
                                 </div>
 
@@ -4037,17 +3981,13 @@
                                     const isL = document.getElementById('ni-islaser').classList.contains('border-indigo-500');
                                     const isP = document.getElementById('ni-isprinting').classList.contains('border-blue-500');
                                     const isNoStock = document.getElementById('ni-nostock').classList.contains('border-emerald-500');
-                                    const isPOD = document.getElementById('ni-ispod').classList.contains('border-cyan-500');
                                     const isByMeter = document.getElementById('ni-bymeter').classList.contains('border-blue-500');
                                     const meterPriceVal = parseFloat(document.getElementById('ni-meter-price')?.value) || 0;
-                                    const meterWholesaleVal = parseFloat(document.getElementById('ni-meter-wholesale-price')?.value) || 0;
-                                    const finalMeterRetail = meterPriceVal || parseFloat(p) || 0;
                                     
                                     if(n&&p&&parseFloat(p)>0) {
                                         const newItem = {
-                                            name:n, price:parseFloat(p), wholesalePrice: parseFloat(w) || parseFloat(p), stock: isNoStock || isP ? 0 : (parseInt(s)||0), isLaser:isL, isPrintingMaterial: isP || isNoStock, isPrintOnDoor: isPOD,
-                                            soldByMeter: isByMeter, meterUnitPrice: isByMeter ? finalMeterRetail : 0,
-                                            meterWholesalePrice: isByMeter ? (meterWholesaleVal || finalMeterRetail) : 0
+                                            name:n, price:parseFloat(p), wholesalePrice: parseFloat(w) || parseFloat(p), stock: isNoStock || isP ? 0 : (parseInt(s)||0), isLaser:isL, isPrintingMaterial: isP || isNoStock,
+                                            soldByMeter: isByMeter, meterUnitPrice: isByMeter ? (meterPriceVal || parseFloat(p)) : 0
                                         };
                                         await addDoc(collection(db,'artifacts',appId,'public', 'data', 'inventory'), newItem);
                                         // مزامنة سعر العميل مع المتجر
@@ -4095,10 +4035,7 @@
                                     <span className="font-black text-sm text-slate-600">يُباع بالمتر</span>
                                 </label>
                                 {editItemData.soldByMeter && (
-                                    <div className="grid grid-cols-2 gap-3 mb-4">
-                                        <input type="number" className="w-full p-3 bg-blue-50 rounded-xl text-center font-black border-2 border-blue-200 outline-none" placeholder="سعر القطاعي (للمتر)" value={editItemData.meterUnitPrice||''} onChange={e => setEditItemData({...editItemData, meterUnitPrice: e.target.value})} />
-                                        <input type="number" className="w-full p-3 bg-amber-50 rounded-xl text-center font-black border-2 border-amber-200 outline-none" placeholder="سعر الجملة (للمتر)" value={editItemData.meterWholesalePrice||''} onChange={e => setEditItemData({...editItemData, meterWholesalePrice: e.target.value})} />
-                                    </div>
+                                    <input type="number" className="w-full p-3 bg-blue-50 rounded-xl mb-4 text-center font-black border-2 border-blue-200 outline-none" placeholder="سعر المتر" value={editItemData.meterUnitPrice||''} onChange={e => setEditItemData({...editItemData, meterUnitPrice: e.target.value})} />
                                 )}
 
                                 {(!editingStockItem.isPrintingMaterial && !editingStockItem.isPrinting) && (
@@ -4118,8 +4055,7 @@
                                                 category: editItemData.category || '',
                                                 linkedItemId: editItemData.linkedItemId || '',
                                                 soldByMeter: !!editItemData.soldByMeter,
-                                                meterUnitPrice: editItemData.soldByMeter ? (parseFloat(editItemData.meterUnitPrice) || parseFloat(editItemData.price) || 0) : 0,
-                                                meterWholesalePrice: editItemData.soldByMeter ? (parseFloat(editItemData.meterWholesalePrice) || parseFloat(editItemData.meterUnitPrice) || parseFloat(editItemData.price) || 0) : 0
+                                                meterUnitPrice: editItemData.soldByMeter ? (parseFloat(editItemData.meterUnitPrice) || parseFloat(editItemData.price) || 0) : 0
                                             };
                                             if (!editingStockItem.isPrintingMaterial && !editingStockItem.isPrinting) {
                                                 const val = parseInt(newStockValue);
@@ -4187,7 +4123,7 @@
                                 </div>
                                 <h3 className="text-xl font-black mb-2 text-white">تأكيد السداد</h3>
                                 <p className="text-slate-400 text-sm font-bold mb-6">
-                                    هل أنت متأكد من استلام باقي المبلغ ({r2(payConfirmModal.remaining)} ج) وتصفير مديونية العميل؟
+                                    هل أنت متأكد من استلام باقي المبلغ ({payConfirmModal.remaining} ج) وتصفير مديونية العميل؟
                                 </p>
                                 <div className="flex gap-2">
                                     <button onClick={() => executeQuickPay('cash')} className="flex-1 bg-emerald-600 hover:bg-emerald-700 py-3 rounded-xl font-black transition text-white">نقدي (درج)</button>
@@ -4204,7 +4140,7 @@
                                 <h3 className="font-black text-xl mb-4 text-slate-800">إضافة: {itemToAddToOrder.name}</h3>
                                 {itemToAddToOrder.soldByMeter === true ? (
                                     <>
-                                        <p className="text-blue-600 font-black mb-2 text-sm">يُباع بالمتر — سعر المتر ({isWholesale ? 'جملة' : 'قطاعي'}): {isWholesale ? (itemToAddToOrder.meterWholesalePrice || itemToAddToOrder.meterUnitPrice || itemToAddToOrder.price) : (itemToAddToOrder.meterUnitPrice || itemToAddToOrder.price)} ج</p>
+                                        <p className="text-blue-600 font-black mb-2 text-sm">يُباع بالمتر — سعر المتر: {itemToAddToOrder.meterUnitPrice || itemToAddToOrder.price} ج</p>
                                         <div className="grid grid-cols-2 gap-3 mb-3">
                                             <div>
                                                 <label className="text-xs font-black text-slate-500">الطول (م)</label>
@@ -4219,7 +4155,7 @@
                                         <input type="number" className="w-full p-3 bg-slate-100 rounded-xl mb-2 text-center font-black text-xl outline-none" value={qtyInput} onChange={e => setQtyInput(e.target.value)} />
                                         <p className="text-emerald-600 font-black mb-4">
                                             المساحة: {((parseFloat(printDims.l)||0)*(parseFloat(printDims.w)||0)*(parseInt(qtyInput)||1)).toFixed(3)} م²
-                                            {' '}= {(((parseFloat(printDims.l)||0)*(parseFloat(printDims.w)||0)*(parseInt(qtyInput)||1))*(isWholesale ? (itemToAddToOrder.meterWholesalePrice||itemToAddToOrder.meterUnitPrice||itemToAddToOrder.price||0) : (itemToAddToOrder.meterUnitPrice||itemToAddToOrder.price||0))).toFixed(0)} ج
+                                            {' '}= {(((parseFloat(printDims.l)||0)*(parseFloat(printDims.w)||0)*(parseInt(qtyInput)||1))*(itemToAddToOrder.meterUnitPrice||itemToAddToOrder.price||0)).toFixed(0)} ج
                                         </p>
                                     </>
                                 ) : (
@@ -4414,7 +4350,7 @@
                                             <div key={i} className="mb-6">
                                                 <div className="flex justify-between items-center bg-orange-50 p-4 rounded-2xl mb-2 sticky top-0 z-10">
                                                     <span className="font-black text-orange-800">شهر {monthName}</span>
-                                                    <span className="font-black text-red-600 bg-white px-3 py-1 rounded-lg shadow-sm">إجمالي: {r2(monthTotal)} ج</span>
+                                                    <span className="font-black text-red-600 bg-white px-3 py-1 rounded-lg shadow-sm">إجمالي: {monthTotal} ج</span>
                                                 </div>
                                                 <div className="space-y-2">
                                                     {monthExpenses.map(exp => (
@@ -4423,7 +4359,7 @@
                                                                 <div className="text-xs text-slate-400 font-bold mb-1">{exp.dateString}</div>
                                                                 <div className="text-sm font-black text-slate-700">{exp.description}</div>
                                                             </div>
-                                                            <div className="text-red-500 font-black">{r2(exp.amount)} ج</div>
+                                                            <div className="text-red-500 font-black">{exp.amount} ج</div>
                                                         </div>
                                                     ))}
                                                 </div>
@@ -4499,7 +4435,7 @@
                                 <h3 className="font-black text-center mb-6 text-xl">تعديل المبلغ المدفوع</h3>
                                 <div className="bg-slate-50 p-4 rounded-2xl mb-6 text-center">
                                     <div className="text-xs text-slate-400 font-bold mb-1">إجمالي الفاتورة</div>
-                                    <div className="text-2xl font-black text-slate-800">{r2(editingOrder.total)} ج</div>
+                                    <div className="text-2xl font-black text-slate-800">{editingOrder.total} ج</div>
                                 </div>
                                 <label className="text-xs font-black text-slate-500 mb-2 block mr-2">المبلغ المدفوع الحالي:</label>
                                 <input className="w-full p-4 bg-slate-100 rounded-2xl mb-4 text-center font-black text-xl border-2 border-transparent focus:border-blue-500 outline-none" type="number" value={editAmount} onChange={e=>setEditAmount(e.target.value)}/>
