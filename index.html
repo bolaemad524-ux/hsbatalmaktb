@@ -1179,6 +1179,7 @@
             const [activeCategory, setActiveCategory] = useState('all');
             const [showLowStock, setShowLowStock] = useState(false);
             const [showUnpaidOnlyOrders, setShowUnpaidOnlyOrders] = useState(false);
+            const [showAllOrders, setShowAllOrders] = useState(false);
             const [ordersViewFilter, setOrdersViewFilter] = useState('all'); // all | not_delivered | ready | delivered
             const [showUnpaidOnlyCustomers, setShowUnpaidOnlyCustomers] = useState(false);
             const [showOverdueModal, setShowOverdueModal] = useState(false);
@@ -1244,6 +1245,11 @@
             const [isWhatsAppSent, setIsWhatsAppSent] = useState(false);
 
             const today = new Date().toLocaleDateString('en-CA');
+            const recentThreshold = (() => {
+                const d = new Date();
+                d.setDate(d.getDate() - 3);
+                return d.toLocaleDateString('en-CA');
+            })();
 
             const headerStats = useMemo(() => {
                 const dailyOrders = orders.filter(o => o.dateString === today);
@@ -2913,14 +2919,18 @@
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                {orders.filter(o => {
-                                    const searchMatch = (o.customerName||'').includes(searchTerm) || (o.customerPhone && o.customerPhone.includes(searchTerm));
-                                    if (!searchMatch) return false;
-                                    if (showUnpaidOnlyOrders) return !o.delivered;
-                                    if (ordersViewFilter === 'ready') return o.readyForPickup && !o.delivered;
-                                    if (ordersViewFilter === 'delivered') return !!o.delivered;
-                                    return true;
-                                }).map(order => (
+                                {(() => {
+                                    const baseFiltered = orders.filter(o => {
+                                        const searchMatch = (o.customerName||'').includes(searchTerm) || (o.customerPhone && o.customerPhone.includes(searchTerm));
+                                        if (!searchMatch) return false;
+                                        if (showUnpaidOnlyOrders) return !o.delivered;
+                                        if (ordersViewFilter === 'ready') return o.readyForPickup && !o.delivered;
+                                        if (ordersViewFilter === 'delivered') return !!o.delivered;
+                                        return true;
+                                    });
+                                    const displayOrders = showAllOrders ? baseFiltered : baseFiltered.filter(o => (o.dateString || '') >= recentThreshold);
+                                    const hasMoreOrders = !showAllOrders && baseFiltered.length > displayOrders.length;
+                                    return displayOrders.map(order => (
                                     <div key={order.id} className={`bg-white p-6 rounded-[2.5rem] border ${order.remaining > 0 ? 'border-red-200' : 'border-slate-100'} shadow-sm relative group overflow-hidden`}>
                                         <div className="flex justify-between items-start mb-4">
                                             <div>
@@ -3003,8 +3013,29 @@
                                             )}
                                         </div>
                                     </div>
-                                ))}
+                                ));
+                                })()}
                             </div>
+                            {!showAllOrders && orders.some(o => (o.dateString || '') < recentThreshold) && (
+                                <div className="flex justify-center mt-6">
+                                    <button 
+                                        onClick={() => setShowAllOrders(true)}
+                                        className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-2xl font-black text-lg flex items-center gap-2 shadow-lg transition"
+                                    >
+                                        <RefreshCcw size={20}/> عرض المزيد (كل الطلبات)
+                                    </button>
+                                </div>
+                            )}
+                            {showAllOrders && (
+                                <div className="flex justify-center mt-4">
+                                    <button 
+                                        onClick={() => setShowAllOrders(false)}
+                                        className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-6 py-3 rounded-xl font-black text-sm"
+                                    >
+                                        عرض الطلبات الأخيرة فقط
+                                    </button>
+                                </div>
+                            )}
                         </div>
                     )}
 
